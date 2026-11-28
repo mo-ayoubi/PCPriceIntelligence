@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Components;
 using System.Security.Claims;
 using Domain.Entities;
 using Microsoft.AspNetCore.Components.Authorization;
@@ -7,6 +8,8 @@ namespace web.Components.Pages
 {
     public partial class MyBuilds
     {
+        [Inject] private ILogger<MyBuilds> Logger { get; set; } = default!;
+
         private List<PCBuild> builds = new();
         private bool isLoading = true;
         private bool showDeleteConfirm = false;
@@ -34,7 +37,7 @@ namespace web.Components.Pages
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Error loading builds: {ex.Message}");
+                Logger.LogError(ex, "Error loading builds");
             }
             finally
             {
@@ -72,7 +75,7 @@ namespace web.Components.Pages
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Error deleting build: {ex.Message}");
+                Logger.LogError(ex, "Error deleting build {BuildId}", buildToDelete.Id);
             }
             finally
             {

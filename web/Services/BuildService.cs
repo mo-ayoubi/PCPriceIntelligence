@@ -9,10 +9,12 @@ namespace web.Services;
 public class BuildService
 {
     private readonly IDbContextFactory<ApplicationDbContext> _contextFactory;
+    private readonly ILogger<BuildService> _logger;
 
-    public BuildService(IDbContextFactory<ApplicationDbContext> contextFactory)
+    public BuildService(IDbContextFactory<ApplicationDbContext> contextFactory, ILogger<BuildService> logger)
     {
         _contextFactory = contextFactory;
+        _logger = logger;
     }
 
     public async Task SaveBuildAsync(PCBuild build)
@@ -92,7 +94,7 @@ public class BuildService
         }
         catch (JsonException ex)
         {
-            Console.WriteLine($"Error parsing ComponentsJson: {ex.Message}");
+            _logger.LogWarning(ex, "Could not parse ComponentsJson of build {BuildId}", build.Id);
         }
 
         return result;

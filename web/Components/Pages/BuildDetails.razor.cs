@@ -9,6 +9,8 @@ namespace web.Components.Pages
 {
     public partial class BuildDetails
     {
+        [Inject] private ILogger<BuildDetails> Logger { get; set; } = default!;
+
         [Parameter]
         public int BuildId { get; set; }
 
@@ -46,7 +48,7 @@ namespace web.Components.Pages
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Error loading build: {ex.Message}");
+                Logger.LogError(ex, "Error loading build {BuildId}", BuildId);
             }
             finally
             {
@@ -125,7 +127,7 @@ namespace web.Components.Pages
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Error deleting build: {ex.Message}");
+                Logger.LogError(ex, "Error deleting build {BuildId}", BuildId);
                 showDeleteConfirm = false;
             }
             finally

@@ -6,6 +6,8 @@ namespace web.Components.Pages
 {
     public partial class ComponentDetail
     {
+        [Inject] private ILogger<ComponentDetail> Logger { get; set; } = default!;
+
         [Parameter]
         public int Id { get; set; }
 
@@ -31,7 +33,7 @@ namespace web.Components.Pages
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Error loading component: {ex.Message}");
+                Logger.LogError(ex, "Error loading component {ComponentId}", Id);
                 component = null;
             }
             finally
