@@ -2,9 +2,10 @@
 
 A web-based PC configuration and compatibility platform built with Blazor Server.
 
-> Portfolio project, 2025–2026. Built to practise Blazor Server, EF Core with PostgreSQL,
-> and integrating a hosted LLM (Gemini) into a .NET web app. The code is not covered by
-> automated tests, and the compatibility rules are heuristic rather than exhaustive.
+> University project for the module *Web Intelligence* (THWS, winter semester 2025/26). Built to
+> practise Blazor Server, EF Core with PostgreSQL, and integrating a hosted LLM (Gemini) into a
+> .NET web app. Unit tests cover spec extraction, compatibility rules and build ownership; the
+> compatibility rules are heuristic rather than exhaustive.
 
 ## Prerequisites
 
@@ -23,22 +24,20 @@ A web-based PC configuration and compatibility platform built with Blazor Server
    ```
 
 2. **Configure the application**
-   
-   Edit `appsettings.json` or set environment variables:
-   ```json
-   {
-     "ConnectionStrings": {
-       "DefaultConnection": "Host=localhost;Database=pcbuilder;Username=postgres;Password=yourpassword"
-     },
-     "Gemini": {
-       "ApiKey": "YOUR_GEMINI_API_KEY"
-     }
-   }
+
+   Keep credentials out of `appsettings.json` and store them as user secrets
+   (the project already has a `UserSecretsId`):
+   ```bash
+   cd web
+   dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=localhost;Database=pcpriceintelligence;Username=postgres;Password=<your-password>"
+   dotnet user-secrets set "Gemini:ApiKey" "<your-key>"
+   dotnet user-secrets set "ADMIN_PASSWORD" "<admin-password>"
+   cd ..
    ```
 
-3. **Run database migrations**
+3. **Run database migrations** (optional, the app also applies them on startup)
    ```bash
-   dotnet ef database update
+   dotnet ef database update --project web
    ```
 
 4. **Run the application**
@@ -47,8 +46,8 @@ A web-based PC configuration and compatibility platform built with Blazor Server
    ```
 
 5. **Access the app**
-   - URL: `https://localhost:5001`
-   - Admin credentials: set `ADMIN_EMAIL` and `ADMIN_PASSWORD` as environment variables before the first run; `ADMIN_PASSWORD` is required (startup fails if unset).
+   - URL: `http://localhost:5216` (or `https://localhost:7183` with `--launch-profile https`)
+   - Admin credentials: `ADMIN_EMAIL` (default `admin@pcbuilder.com`) and `ADMIN_PASSWORD`; `ADMIN_PASSWORD` is required (startup fails if unset).
 
 ---
 
@@ -60,13 +59,10 @@ A web-based PC configuration and compatibility platform built with Blazor Server
    cd PCPriceIntelligence
    ```
 
-2. **Set your Gemini API key**
+2. **Create your `.env`**
    ```bash
-   # Linux/Mac
-   export GEMINI_API_KEY=your_api_key_here
-   
-   # Windows PowerShell
-   $env:GEMINI_API_KEY="your_api_key_here"
+   cp .env.example .env
+   # then edit .env: POSTGRES_PASSWORD, GEMINI_API_KEY, ADMIN_EMAIL, ADMIN_PASSWORD
    ```
 
 3. **Run with Docker Compose**
@@ -76,7 +72,7 @@ A web-based PC configuration and compatibility platform built with Blazor Server
 
 4. **Access the app**
    - URL: `http://localhost:8080`
-   - Admin credentials: set `ADMIN_EMAIL` and `ADMIN_PASSWORD` as environment variables before the first run; `ADMIN_PASSWORD` is required (startup fails if unset).
+   - Log in with `ADMIN_EMAIL` / `ADMIN_PASSWORD` from your `.env`.
 
 ---
 
@@ -88,6 +84,8 @@ A web-based PC configuration and compatibility platform built with Blazor Server
 | `Gemini__ApiKey` | Google Gemini API key | - |
 | `ADMIN_EMAIL` | Admin user email | `admin@pcbuilder.com` |
 | `ADMIN_PASSWORD` | Admin user password | *required* — startup fails if unset |
+| `POSTGRES_PASSWORD` | Database password (Docker Compose, `.env`) | *required* |
+| `GEMINI_API_KEY` | Gemini API key (Docker Compose, `.env`) | - |
 
 ## Features
 
@@ -95,19 +93,28 @@ A web-based PC configuration and compatibility platform built with Blazor Server
 - **Build Configurator**: Create custom PC builds with real-time compatibility checking
 - **AI Analysis**: Get AI-powered recommendations and bottleneck analysis
 - **Admin Panel**: Manual scraping controls and data management
+- **Automated data collection**: Playwright-based scraper reads listing and detail pages, extracts specifications with rule-based parsing and only stores components with complete specs. A daily background job keeps prices current.
 
 ## Project Structure
 
 ```
-├── Domain/          # Entities, Enums
-├── web/             # Blazor Server application
-│   ├── Components/  # Razor components
-│   ├── Services/    # Business logic
-│   └── Data/        # DbContext, Migrations
+├── Domain/                    # Entities, Enums
+├── web/                       # Blazor Server application
+│   ├── Components/            # Razor components
+│   ├── Services/              # Business logic, scrapers, Gemini client
+│   ├── Data/                  # ApplicationDbContext, ApplicationUser, DbInitializer
+│   └── Migrations/            # EF Core migrations
+├── PCPriceIntelligence.Tests/ # xUnit tests
 ├── Dockerfile
 └── docker-compose.yml
 ```
 
+## Tests
+
+```bash
+dotnet test
+```
+
 ## License
 
-MIT
+University project. All rights reserved.
