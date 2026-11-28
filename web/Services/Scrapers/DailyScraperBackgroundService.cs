@@ -97,7 +97,7 @@ public class DailyScraperBackgroundService : BackgroundService
         var categoriesToScrape = enabledCategoriesConfig
             .Select(c => Enum.TryParse<ComponentCategory>(c, true, out var category) ? (ComponentCategory?)category : null)
             .Where(c => c.HasValue)
-            .Select(c => c.Value)
+            .Select(c => c!.Value)
             .ToList();
 
         if (!categoriesToScrape.Any())
