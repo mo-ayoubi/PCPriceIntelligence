@@ -190,12 +190,14 @@ public class GeizhalsPlaywrightScraperService : IComponentScraperService
                             ExtractAndAttachSpecs(component, component.Name);
                             break;
                     }
-                    _logger.LogDebug(
-                                "Rejected after details | {Name} | Category={Category}",
-                                component.Name,
-                                category);
                     if (!HasSpecification(component, category))
+                    {
+                        _logger.LogDebug(
+                            "Rejected after details | {Name} | Category={Category}",
+                            component.Name,
+                            category);
                         continue;
+                    }
 
                     component.IsQualified = true;
                     qualifiedCount++;
