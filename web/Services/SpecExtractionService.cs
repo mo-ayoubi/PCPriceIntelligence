@@ -1,6 +1,7 @@
 ﻿using Domain.Entities;
 using Domain.Enums;
 using Microsoft.Playwright;
+using System.Globalization;
 using System.Text.RegularExpressions;
 
 namespace web.Services;
@@ -39,16 +40,17 @@ public class SpecExtractionService
             }
 
             // Extract clock speeds (4.20-5.00GHz, 3.6GHz, etc.)
-            var clockMatch = Regex.Match(name, @"(\d+\.?\d*)-?(\d+\.?\d*)\s*GHz", RegexOptions.IgnoreCase);
+            var clockMatch = Regex.Match(name, @"(\d+(?:\.\d+)?)(?:\s*-\s*(\d+(?:\.\d+)?))?\s*GHz", RegexOptions.IgnoreCase);
             if (clockMatch.Success)
             {
-                if (double.TryParse(clockMatch.Groups[1].Value, out var baseClock))
+                if (decimal.TryParse(clockMatch.Groups[1].Value, NumberStyles.Number, CultureInfo.InvariantCulture, out var baseClock))
                 {
-                    spec.BaseClock = (decimal)baseClock;
+                    spec.BaseClock = baseClock;
                 }
-                if (clockMatch.Groups[2].Success && double.TryParse(clockMatch.Groups[2].Value, out var boostClock))
+                if (clockMatch.Groups[2].Success &&
+                    decimal.TryParse(clockMatch.Groups[2].Value, NumberStyles.Number, CultureInfo.InvariantCulture, out var boostClock))
                 {
-                    spec.BoostClock = (decimal)boostClock;
+                    spec.BoostClock = boostClock;
                 }
                 else
                 {
@@ -148,7 +150,7 @@ public class SpecExtractionService
             var capacityMatch = Regex.Match(name, @"(\d+(?:\.\d+)?)\s*(TB|GB)", RegexOptions.IgnoreCase);
             if (capacityMatch.Success)
             {
-                var value = double.Parse(capacityMatch.Groups[1].Value);
+                var value = double.Parse(capacityMatch.Groups[1].Value, CultureInfo.InvariantCulture);
                 var unit = capacityMatch.Groups[2].Value.ToUpper();
                 spec.Capacity = unit == "TB" ? (int)(value * 1000) : (int)value;
             }
