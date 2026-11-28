@@ -1,4 +1,4 @@
-using System.Security.Claims;
+ï»¿using System.Security.Claims;
 using Domain.Entities;
 using Domain.Enums;
 using Microsoft.AspNetCore.Components;
@@ -76,28 +76,28 @@ namespace web.Components.Pages
             return type switch
             {
                 ComponentType.CPU when component.CPUSpec != null =>
-                    $"{component.CPUSpec.Cores}C/{component.CPUSpec.Threads}T • {component.CPUSpec.BaseClock}GHz • {component.CPUSpec.TDP}W TDP",
+                    $"{component.CPUSpec.Cores}C/{component.CPUSpec.Threads}T â€¢ {component.CPUSpec.BaseClock}GHz â€¢ {component.CPUSpec.TDP}W TDP",
 
                 ComponentType.GPU when component.GPUSpec != null =>
-                    $"{component.GPUSpec.MemorySize}GB {component.GPUSpec.MemoryType} • {component.GPUSpec.Chipset ?? "N/A"} • {component.GPUSpec.TDP}W",
+                    $"{component.GPUSpec.MemorySize}GB {component.GPUSpec.MemoryType} â€¢ {component.GPUSpec.Chipset ?? "N/A"} â€¢ {component.GPUSpec.TDP}W",
 
                 ComponentType.RAM when component.RAMSpec != null =>
-                    $"{component.RAMSpec.Capacity}GB ({component.RAMSpec.ModuleCount}x) • {component.RAMSpec.Type} • {component.RAMSpec.Speed}MHz",
+                    $"{component.RAMSpec.Capacity}GB ({component.RAMSpec.ModuleCount}x) â€¢ {component.RAMSpec.Type} â€¢ {component.RAMSpec.Speed}MHz",
 
                 ComponentType.Motherboard when component.MotherboardSpec != null =>
-                    $"{component.MotherboardSpec.Socket} • {component.MotherboardSpec.Chipset} • {component.MotherboardSpec.FormFactor}",
+                    $"{component.MotherboardSpec.Socket} â€¢ {component.MotherboardSpec.Chipset} â€¢ {component.MotherboardSpec.FormFactor}",
 
                 ComponentType.PSU when component.PSUSpec != null =>
-                    $"{component.PSUSpec.Wattage}W • {component.PSUSpec.EfficiencyRating ?? "N/A"} • {(component.PSUSpec.Modular ? "Modular" : "Non-Modular")}",
+                    $"{component.PSUSpec.Wattage}W â€¢ {component.PSUSpec.EfficiencyRating ?? "N/A"} â€¢ {(component.PSUSpec.Modular ? "Modular" : "Non-Modular")}",
 
                 ComponentType.SSD or ComponentType.HDD when component.StorageSpec != null =>
-                    $"{component.StorageSpec.Capacity}GB • {component.StorageSpec.Type} • {component.StorageSpec.Interface}",
+                    $"{component.StorageSpec.Capacity}GB â€¢ {component.StorageSpec.Type} â€¢ {component.StorageSpec.Interface}",
 
                 ComponentType.Case when component.CaseSpec != null =>
-                    $"{component.CaseSpec.FormFactor} • Max GPU: {component.CaseSpec.MaxGPULengthMM}mm",
+                    $"{component.CaseSpec.FormFactor} â€¢ Max GPU: {component.CaseSpec.MaxGPULengthMM}mm",
 
                 ComponentType.Cooling when component.CPUCoolerSpec != null =>
-                    $"{(component.CPUCoolerSpec.IsLiquidCooled ? "Liquid" : "Air")} • {component.CPUCoolerSpec.MaxTDP}W TDP • {component.CPUCoolerSpec.HeightMM}mm",
+                    $"{(component.CPUCoolerSpec.IsLiquidCooled ? "Liquid" : "Air")} â€¢ {component.CPUCoolerSpec.MaxTDP}W TDP â€¢ {component.CPUCoolerSpec.HeightMM}mm",
 
                 _ => string.Empty
             };
