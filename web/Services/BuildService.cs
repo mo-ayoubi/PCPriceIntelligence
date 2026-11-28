@@ -22,16 +22,22 @@ public class BuildService
         await context.SaveChangesAsync();
     }
 
-    public async Task<PCBuild?> GetBuildAsync(int id)
+    /// <summary>Returns the build if the user owns it or it is public; otherwise null.</summary>
+    public async Task<PCBuild?> GetVisibleBuildAsync(int id, string? userId)
     {
         await using var context = await _contextFactory.CreateDbContextAsync();
-        return await context.PCBuilds.FindAsync(id);
+        return await context.PCBuilds
+            .AsNoTracking()
+            .FirstOrDefaultAsync(b => b.Id == id && (b.IsPublic || (userId != null && b.UserId == userId)));
     }
 
-    public async Task<PCBuild?> GetBuildByIdAsync(int id)
+    /// <summary>Returns the build only if it belongs to the user; otherwise null.</summary>
+    public async Task<PCBuild?> GetOwnedBuildAsync(int id, string userId)
     {
         await using var context = await _contextFactory.CreateDbContextAsync();
-        return await context.PCBuilds.FindAsync(id);
+        return await context.PCBuilds
+            .AsNoTracking()
+            .FirstOrDefaultAsync(b => b.Id == id && b.UserId == userId);
     }
 
     public async Task<List<PCBuild>> GetUserBuildsAsync(string userId)
@@ -92,28 +98,33 @@ public class BuildService
         return result;
     }
 
-    public async Task UpdateBuildAsync(PCBuild build)
+    /// <summary>Updates the build if it belongs to the user. Returns false otherwise.</summary>
+    public async Task<bool> UpdateBuildAsync(PCBuild build, string userId)
     {
         await using var context = await _contextFactory.CreateDbContextAsync();
-        context.PCBuilds.Update(build);
+        var existing = await context.PCBuilds.FirstOrDefaultAsync(b => b.Id == build.Id && b.UserId == userId);
+        if (existing == null)
+            return false;
+
+        existing.Name = build.Name;
+        existing.Notes = build.Notes;
+        existing.TotalPrice = build.TotalPrice;
+        existing.ComponentsJson = build.ComponentsJson;
+        existing.IsPublic = build.IsPublic;
         await context.SaveChangesAsync();
+        return true;
     }
 
-    public async Task DeleteBuildAsync(int id)
+    /// <summary>Deletes the build if it belongs to the user. Returns false otherwise.</summary>
+    public async Task<bool> DeleteBuildAsync(int id, string userId)
     {
         await using var context = await _contextFactory.CreateDbContextAsync();
-        var build = await context.PCBuilds.FindAsync(id);
-        if (build != null)
-        {
-            context.PCBuilds.Remove(build);
-            await context.SaveChangesAsync();
-        }
-    }
+        var build = await context.PCBuilds.FirstOrDefaultAsync(b => b.Id == id && b.UserId == userId);
+        if (build == null)
+            return false;
 
-    public async Task<bool> UserOwnsBuildAsync(int buildId, string userId)
-    {
-        await using var context = await _contextFactory.CreateDbContextAsync();
-        var build = await context.PCBuilds.FindAsync(buildId);
-        return build?.UserId == userId;
+        context.PCBuilds.Remove(build);
+        await context.SaveChangesAsync();
+        return true;
     }
 }

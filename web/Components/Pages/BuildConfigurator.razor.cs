@@ -147,23 +147,28 @@ public partial class BuildConfigurator
 
     private async Task LoadExistingBuild()
     {
-        var build = await BuildService.GetBuildByIdAsync(BuildId!.Value);
-        if (build != null)
+        var userId = await GetCurrentUserIdAsync();
+        var build = userId == null ? null : await BuildService.GetOwnedBuildAsync(BuildId!.Value, userId);
+        if (build == null)
         {
-            buildName = build.Name;
-            buildNotes = build.Notes ?? string.Empty;
+            // Not found or owned by someone else: don't reveal which.
+            Navigation.NavigateTo("/my-builds");
+            return;
+        }
 
-            var componentIds = JsonSerializer.Deserialize<Dictionary<string, int>>(build.ComponentsJson);
-            if (componentIds != null)
+        buildName = build.Name;
+        buildNotes = build.Notes ?? string.Empty;
+
+        var componentIds = JsonSerializer.Deserialize<Dictionary<string, int>>(build.ComponentsJson);
+        if (componentIds != null)
+        {
+            foreach (var kvp in componentIds)
             {
-                foreach (var kvp in componentIds)
+                if (Enum.TryParse<ComponentType>(kvp.Key, out var type))
                 {
-                    if (Enum.TryParse<ComponentType>(kvp.Key, out var type))
-                    {
-                        var component = await ComponentService.GetComponentByIdAsync(kvp.Value);
-                        if (component != null)
-                            selectedComponents[type] = component;
-                    }
+                    var component = await ComponentService.GetComponentByIdAsync(kvp.Value);
+                    if (component != null)
+                        selectedComponents[type] = component;
                 }
             }
         }
@@ -396,14 +401,21 @@ public partial class BuildConfigurator
 
             if (IsEditMode)
             {
-                var build = await BuildService.GetBuildByIdAsync(BuildId!.Value);
-                if (build != null)
+                var build = await BuildService.GetOwnedBuildAsync(BuildId!.Value, userId);
+                if (build == null)
                 {
-                    build.Name = buildName;
-                    build.Notes = buildNotes;
-                    build.TotalPrice = TotalPrice;
-                    build.ComponentsJson = SerializeSelectedComponents();
-                    await BuildService.UpdateBuildAsync(build);
+                    Navigation.NavigateTo("/my-builds");
+                    return;
+                }
+
+                build.Name = buildName;
+                build.Notes = buildNotes;
+                build.TotalPrice = TotalPrice;
+                build.ComponentsJson = SerializeSelectedComponents();
+                if (!await BuildService.UpdateBuildAsync(build, userId))
+                {
+                    Navigation.NavigateTo("/my-builds");
+                    return;
                 }
             }
             else

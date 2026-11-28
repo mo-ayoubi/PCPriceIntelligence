@@ -1,6 +1,8 @@
+using System.Security.Claims;
 using Domain.Entities;
 using Domain.Enums;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Authorization;
 using web.Services;
 
 namespace web.Components.Pages
@@ -10,7 +12,11 @@ namespace web.Components.Pages
         [Parameter]
         public int BuildId { get; set; }
 
+        [Inject] private AuthenticationStateProvider AuthStateProvider { get; set; } = default!;
+
         private PCBuild? build;
+        private string? userId;
+        private bool isOwner;
         private Dictionary<ComponentType, Component> components = new();
         private bool isLoading = true;
         private bool showDeleteConfirm = false;
@@ -26,7 +32,12 @@ namespace web.Components.Pages
             isLoading = true;
             try
             {
-                build = await BuildService.GetBuildByIdAsync(BuildId);
+                var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+                userId = authState.User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+                // Only the owner or, for public builds, any signed-in user may view a build.
+                build = await BuildService.GetVisibleBuildAsync(BuildId, userId);
+                isOwner = build != null && userId != null && build.UserId == userId;
 
                 if (build != null)
                 {
@@ -104,10 +115,12 @@ namespace web.Components.Pages
 
         private async Task DeleteBuild()
         {
+            if (!isOwner || userId == null) return;
+
             isDeleting = true;
             try
             {
-                await BuildService.DeleteBuildAsync(BuildId);
+                await BuildService.DeleteBuildAsync(BuildId, userId);
                 Navigation.NavigateTo("/my-builds");
             }
             catch (Exception ex)

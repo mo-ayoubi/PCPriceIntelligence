@@ -133,14 +133,17 @@
 
                         <hr />
 
-                        <div class="d-grid gap-2">
-                            <button class="btn btn-outline-primary" @onclick="EditBuild">
-                                <i class="bi bi-pencil"></i> Edit Build
-                            </button>
-                            <button class="btn btn-outline-danger" @onclick="ConfirmDelete">
-                                <i class="bi bi-trash"></i> Delete Build
-                            </button>
-                        </div>
+                        @if (isOwner)
+                        {
+                            <div class="d-grid gap-2">
+                                <button class="btn btn-outline-primary" @onclick="EditBuild">
+                                    <i class="bi bi-pencil"></i> Edit Build
+                                </button>
+                                <button class="btn btn-outline-danger" @onclick="ConfirmDelete">
+                                    <i class="bi bi-trash"></i> Delete Build
+                                </button>
+                            </div>
+                        }
                     </div>
                 </div>
             </div>
@@ -149,7 +152,7 @@
 </div>
 
 <!-- Delete Confirmation Modal -->
-@if (showDeleteConfirm)
+@if (showDeleteConfirm && isOwner)
 {
     <div class="modal fade show d-block" tabindex="-1" style="background: rgba(0,0,0,0.5);">
         <div class="modal-dialog">

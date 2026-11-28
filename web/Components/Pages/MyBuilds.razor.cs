@@ -61,12 +61,12 @@ namespace web.Components.Pages
 
         private async Task DeleteBuild()
         {
-            if (buildToDelete == null) return;
+            if (buildToDelete == null || userId == null) return;
 
             isDeleting = true;
             try
             {
-                await BuildService.DeleteBuildAsync(buildToDelete.Id);
+                await BuildService.DeleteBuildAsync(buildToDelete.Id, userId);
                 builds.Remove(buildToDelete);
                 CancelDelete();
             }
